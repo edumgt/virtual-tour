@@ -193,7 +193,7 @@ export const VrActiveOverlay: React.FC<VrActiveOverlayProps> = ({
               {lang === 'ko' ? '파독전시관 전망대' : 'Deutscher Platz Outlook'}
             </button>
           </>
-        ) : (
+        ) : activeZone === 'jeonju_hanok' ? (
           <>
             <button
               onClick={() => onTeleport([14, 0.5, 18], [-78, 12, 18])}
@@ -221,6 +221,36 @@ export const VrActiveOverlay: React.FC<VrActiveOverlayProps> = ({
               className="px-2.5 py-1 rounded-lg bg-stone-800 hover:bg-amber-900/60 text-stone-200 hover:text-amber-100 border border-stone-700/70 text-xs whitespace-nowrap transition-colors"
             >
               {lang === 'ko' ? '오목대 전망' : 'Omokdae Overlook'}
+            </button>
+          </>
+        ) : (
+          <>
+            <button
+              onClick={() => onTeleport([34, 15, 22], [40, 17, 4])}
+              className="px-2.5 py-1 rounded-lg bg-stone-800 hover:bg-amber-900/60 text-stone-200 hover:text-amber-100 border border-stone-700/70 text-xs whitespace-nowrap transition-colors"
+            >
+              {lang === 'ko' ? '청학동 서당' : 'Cheonghak Seodang'}
+            </button>
+
+            <button
+              onClick={() => onTeleport([-38, 16, 12], [-54, 16, -4])}
+              className="px-2.5 py-1 rounded-lg bg-stone-800 hover:bg-amber-900/60 text-stone-200 hover:text-amber-100 border border-stone-700/70 text-xs whitespace-nowrap transition-colors"
+            >
+              {lang === 'ko' ? '삼성궁 연못' : 'Samseonggung Pond'}
+            </button>
+
+            <button
+              onClick={() => onTeleport([-2, 5.5, 26], [-19, 15, -52])}
+              className="px-2.5 py-1 rounded-lg bg-stone-800 hover:bg-amber-900/60 text-stone-200 hover:text-amber-100 border border-stone-700/70 text-xs whitespace-nowrap transition-colors"
+            >
+              {lang === 'ko' ? '청학 목교 · 폭포' : 'Bridge & Waterfall'}
+            </button>
+
+            <button
+              onClick={() => onTeleport([14, 58, 12], [0, 74, -148])}
+              className="px-2.5 py-1 rounded-lg bg-stone-800 hover:bg-amber-900/60 text-stone-200 hover:text-amber-100 border border-stone-700/70 text-xs whitespace-nowrap transition-colors"
+            >
+              {lang === 'ko' ? '천왕봉 · 운해' : 'Cheonwangbong'}
             </button>
           </>
         )}

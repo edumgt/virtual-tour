@@ -15,9 +15,10 @@ const ALL_ZONES: SceneZone[] = [
   'namsan_han',
   'namhae_german',
   'jeonju_hanok',
+  'jirisan_cheonghak',
 ];
 
-test('ZONE_MAP_CONFIGS provides bounds and schematic shapes for all 5 zones', () => {
+test('ZONE_MAP_CONFIGS provides bounds and schematic shapes for all 6 zones', () => {
   for (const zone of ALL_ZONES) {
     const cfg = ZONE_MAP_CONFIGS[zone];
     assert.ok(cfg, `Missing config for ${zone}`);

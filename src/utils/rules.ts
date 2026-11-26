@@ -166,6 +166,13 @@ export function getZoneOverviewCamera(zone: SceneZone): {
       defaultLandmarkId: 'jeonju_hanok_overview',
     };
   }
+  if (zone === 'jirisan_cheonghak') {
+    return {
+      position: [26, 38, 128],
+      target: [-4, 24, -46],
+      defaultLandmarkId: 'cheonghakdong_village',
+    };
+  }
   return {
     position: [0, 12, 48],
     target: [0, 5, 0],

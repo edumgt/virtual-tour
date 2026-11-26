@@ -227,6 +227,47 @@ export const ZONE_MAP_CONFIGS: Record<SceneZone, ZoneMapConfig> = {
       { kind: 'rect', layer: 'building', x: 28, y: 30, width: 22, height: 16, rx: 1 },
     ],
   },
+  jirisan_cheonghak: {
+    zone: 'jirisan_cheonghak',
+    titleKo: '지리산 · 청학동',
+    titleEn: 'Jirisan · Cheonghakdong',
+    bounds: {
+      minX: -145,
+      maxX: 145,
+      minZ: -175,
+      maxZ: 155,
+      viewWidth: MAP_VIEW_WIDTH,
+      viewHeight: MAP_VIEW_HEIGHT,
+    },
+    shapes: [
+      // Mt. Jirisan main ridge (Banyabong, Cheonwangbong, Jeseokbong)
+      { kind: 'ellipse', layer: 'terrain', cx: 0, cy: -142, rx: 138, ry: 48 },
+      { kind: 'ellipse', layer: 'foliage', cx: -98, cy: -136, rx: 44, ry: 30 },
+      { kind: 'ellipse', layer: 'foliage', cx: 0, cy: -148, rx: 52, ry: 34 },
+      { kind: 'ellipse', layer: 'foliage', cx: 94, cy: -132, rx: 44, ry: 30 },
+      // Cheonghak Valley stream & waterfall plunge pool
+      { kind: 'ellipse', layer: 'water', cx: -19, cy: -44, rx: 11, ry: 9 },
+      { kind: 'rect', layer: 'water', x: -22, y: -44, width: 10, height: 64, rx: 4 },
+      { kind: 'rect', layer: 'water', x: -12, y: 12, width: 11, height: 64, rx: 4 },
+      { kind: 'rect', layer: 'water', x: -2, y: 68, width: 12, height: 68, rx: 4 },
+      // Samseonggung stone sanctuary plateau & emerald mountain pond
+      { kind: 'ellipse', layer: 'terrain', cx: -54, cy: -3, rx: 25, ry: 19 },
+      { kind: 'ellipse', layer: 'water', cx: -54, cy: -3, rx: 15, ry: 11 },
+      { kind: 'rect', layer: 'building', x: -69, y: -28, width: 14, height: 10, rx: 2 },
+      // Arched wooden footbridge across Cheonghak stream
+      { kind: 'rect', layer: 'road', x: -13, y: 24, width: 18, height: 5, rx: 1 },
+      // Cheonghakjeong cliffside lookout pavilion
+      { kind: 'rect', layer: 'building', x: -24, y: 40, width: 8, height: 8, rx: 2 },
+      // Cheonghakdong Seodang hall & thatched cottage terraces
+      { kind: 'rect', layer: 'building', x: 32, y: -1, width: 16, height: 10, rx: 2 },
+      { kind: 'rect', layer: 'building', x: 20, y: 22, width: 12, height: 8, rx: 2 },
+      { kind: 'rect', layer: 'building', x: 36, y: 25, width: 13, height: 8, rx: 2 },
+      { kind: 'rect', layer: 'building', x: 28, y: 39, width: 13, height: 8, rx: 2 },
+      { kind: 'rect', layer: 'building', x: 52, y: -14, width: 12, height: 8, rx: 2 },
+      // Hadong wild green tea terraces
+      { kind: 'rect', layer: 'foliage', x: 44, y: 48, width: 32, height: 24, rx: 4 },
+    ],
+  },
 };
 
 /**

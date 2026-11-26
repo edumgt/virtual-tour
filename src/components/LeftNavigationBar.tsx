@@ -4,6 +4,7 @@ import {
   Landmark,
   Building2,
   Mountain,
+  MountainSnow,
   Home,
   Trees,
   MapPin,
@@ -139,6 +140,13 @@ export const LeftNavigationBar: React.FC<LeftNavigationBarProps> = ({
       labelEn: 'Jeonju Hanok Village',
       subKo: '경기전 · 전동성당 · 오목대',
       icon: <Trees className="w-4 h-4 shrink-0" />,
+    },
+    {
+      id: 'jirisan_cheonghak',
+      labelKo: '지리산 · 청학동',
+      labelEn: 'Jirisan · Cheonghakdong',
+      subKo: '청학동 서당 · 삼성궁 · 천왕봉',
+      icon: <MountainSnow className="w-4 h-4 shrink-0" />,
     },
   ];
 

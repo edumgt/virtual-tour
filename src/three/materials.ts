@@ -35,6 +35,8 @@ import {
   createRedBrickTexture,
   createHanokWallTexture,
   createWorldGroundTexture,
+  createThatchRoofTexture,
+  createDoltapStoneTexture,
 } from './textures';
 
 export interface PalaceMaterials {
@@ -102,6 +104,10 @@ export interface PalaceMaterials {
   jeondongBrick: THREE.MeshStandardMaterial;
   hanokWall: THREE.MeshStandardMaterial;
   jeonjuWater: THREE.MeshPhysicalMaterial;
+  // Jirisan & Cheonghakdong Village
+  chogaRoof: THREE.MeshStandardMaterial;
+  doltapStone: THREE.MeshStandardMaterial;
+  samseongWater: THREE.MeshPhysicalMaterial;
   wireframeMode: boolean;
   updateWaterTime: (timeSec: number) => void;
   dispose: () => void;
@@ -826,6 +832,73 @@ export function initPalaceMaterials(maxAnisotropy = 4): PalaceMaterials {
       );
   };
 
+  // 64. Jirisan Cheonghakdong Traditional Thatched Straw Roof (청학동 초가지붕)
+  const chogaRoofTex = applyAniso(createThatchRoofTexture());
+  chogaRoofTex.repeat.set(3.2, 2.2);
+  const chogaRoof = new THREE.MeshStandardMaterial({
+    map: chogaRoofTex,
+    color: 0xd6bc8c,
+    roughness: 0.94,
+    metalness: 0.01,
+  });
+
+  // 65. Samseonggung Stacked Dry-Stone Pagoda & Mountain Wall (삼성궁 돌탑 · 산골 돌담)
+  const doltapStoneTex = applyAniso(createDoltapStoneTexture());
+  doltapStoneTex.repeat.set(2.5, 2.5);
+  const doltapStone = new THREE.MeshStandardMaterial({
+    map: doltapStoneTex,
+    color: 0xb0aca2,
+    roughness: 0.92,
+    metalness: 0.04,
+  });
+
+  // 66. Samseonggung Emerald-Jade Alpine Pond & Cheonghak Valley Water (삼성궁 에메랄드 연못 · 청학 계곡수)
+  const samseongWater = new THREE.MeshPhysicalMaterial({
+    color: 0x085e50,
+    roughness: 0.22,
+    metalness: 0.06,
+    clearcoat: 0.45,
+    clearcoatRoughness: 0.22,
+    normalMap: pondWaterNormalTex,
+    normalScale: new THREE.Vector2(0.36, 0.36),
+    transparent: true,
+    opacity: 0.94,
+  });
+  samseongWater.onBeforeCompile = (shader) => {
+    shader.uniforms.uWaterTime = waterTimeUniform;
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+        uniform float uWaterTime;
+        varying vec3 vJiriWaterPos;`
+      )
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+        float jWave = sin(transformed.x * 0.22 + uWaterTime * 1.6) * 0.035 + cos(transformed.y * 0.28 - uWaterTime * 1.2) * 0.025;
+        transformed.z += jWave;
+        vJiriWaterPos = (modelMatrix * vec4(transformed, 1.0)).xyz;`
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+        uniform float uWaterTime;
+        varying vec3 vJiriWaterPos;`
+      )
+      .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+        float jadeDepth = smoothstep(-32.0, -56.0, vJiriWaterPos.x) * smoothstep(22.0, -4.0, vJiriWaterPos.z);
+        vec3 turquoiseShallow = vec3(0.06, 0.44, 0.38);
+        vec3 deepJade = vec3(0.015, 0.24, 0.21);
+        diffuseColor.rgb = mix(turquoiseShallow, deepJade, clamp(jadeDepth * 0.85, 0.0, 1.0));
+        float sparkle = sin(vJiriWaterPos.x * 0.45 + uWaterTime * 1.9 + cos(vJiriWaterPos.z * 0.42)) * 0.5 + 0.5;
+        diffuseColor.rgb += vec3(0.03, 0.07, 0.06) * smoothstep(0.76, 1.0, sparkle);`
+      );
+  };
+
   const allMaterials: THREE.Material[] = [
     giwaRoof,
     dancheong,
@@ -886,6 +959,9 @@ export function initPalaceMaterials(maxAnisotropy = 4): PalaceMaterials {
     jeondongBrick,
     hanokWall,
     jeonjuWater,
+    chogaRoof,
+    doltapStone,
+    samseongWater,
   ];
 
   const allTextures: THREE.Texture[] = [
@@ -925,6 +1001,8 @@ export function initPalaceMaterials(maxAnisotropy = 4): PalaceMaterials {
     jeondongBrickTex,
     hanokWallTex,
     worldGroundTex,
+    chogaRoofTex,
+    doltapStoneTex,
   ];
 
   return {
@@ -987,6 +1065,9 @@ export function initPalaceMaterials(maxAnisotropy = 4): PalaceMaterials {
     jeondongBrick,
     hanokWall,
     jeonjuWater,
+    chogaRoof,
+    doltapStone,
+    samseongWater,
     wireframeMode: false,
     updateWaterTime: (timeSec: number) => {
       waterTimeUniform.value = timeSec;

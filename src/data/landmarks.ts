@@ -923,6 +923,139 @@ export const LANDMARKS: LandmarkInfo[] = [
     cameraTarget: [0, 6, 74],
     highlightCoordinates: [0, 12, 74],
   },
+  // ========================================================
+  // Jirisan & Cheonghakdong Village Landmarks (지리산 · 청학동 마을)
+  // ========================================================
+  {
+    id: 'cheonghakdong_village',
+    zone: 'jirisan_cheonghak',
+    nameKo: '지리산 청학동 마을 전경',
+    nameEn: 'Jirisan & Cheonghakdong Panorama',
+    nameHanja: '智異山 靑鶴洞 村',
+    category: '산악/전통',
+    summaryKo:
+      '해발 800m 지리산 삼신봉 남쪽 자락에 자리한 청학동은 푸른 학이 노니는 이상향으로 불리며, 초가집과 기와 서당, 삼성궁 돌탑, 지리산 주능선과 운해가 한 폭의 산수화처럼 어우러집니다.',
+    summaryEn:
+      'Nestled at 800m elevation on the southern slopes of Mt. Jirisan, Cheonghakdong ("Blue Crane Village") blends thatched cottages, curved-giwa Seodang academies, Samseonggung stone pagodas, and the soaring Cheonwangbong cloud sea.',
+    detailsKo: [
+      '동쪽 양지바른 비탈에 초가 도인촌과 전통 청학서당이 계단식으로 자리하고, 서쪽 능선에는 삼성궁 에메랄드 연못과 돌탑 군락이 펼쳐집니다.',
+      '마을 중앙을 흐르는 청학 계곡과 목교 너머로 천왕봉(1,915m)·반야봉·제석봉 주능선과 유유히 흐르는 지리산 운해가 장관을 이룹니다.',
+      '하동 야생 녹차밭과 붉게 물든 지리산 가을 단풍, 적송 숲이 사계절 깊은 산골의 정취를 더해 줍니다.',
+    ],
+    detailsEn: [
+      'Thatched mountain cottages and the traditional Seodang hall step up the sunlit eastern terrace, facing Samseonggung emerald pond and stone cairns across the valley.',
+      'Beyond the Cheonghak Valley stream and arched wooden footbridge rise Cheonwangbong (1,915m), Banyabong, and drifting alpine cloud ribbons.',
+      'Terraced Hadong wild green tea plots, Korean red pines, and autumn crimson maples complete the classic Korean ink-wash mountain landscape.',
+    ],
+    historicalEra: '전통 산촌 · 지리산국립공원 (경남 하동군 청암면)',
+    cameraPosition: [26, 38, 128],
+    cameraTarget: [-4, 24, -46],
+    highlightCoordinates: [38, 22, 8],
+  },
+  {
+    id: 'jirisan_cheonwangbong',
+    zone: 'jirisan_cheonghak',
+    nameKo: '지리산 천왕봉 & 운해',
+    nameEn: 'Mt. Jirisan Cheonwangbong & Cloud Sea',
+    nameHanja: '智異山 天王峯 · 雲海',
+    category: '자연',
+    summaryKo:
+      '해발 1,915m로 남한 내륙 최고봉인 지리산 천왕봉은 반야봉·제석봉으로 이어지는 웅장한 백두대간 주능선과 고산 암봉, 골짜기를 메우는 신비로운 운해(雲海)로 이름난 민족의 영산입니다.',
+    summaryEn:
+      'Rising to 1,915 meters as the highest peak on mainland South Korea, Cheonwangbong crowns the Baekdudaegan range with rugged granite crags, summit stele, and a luminous alpine sea of clouds.',
+    detailsKo: [
+      '정상 화강암 암봉 위에 우뚝 선 "지리산 천왕봉 1,915m" 정상석과 반야봉·제석봉을 잇는 장엄한 능선 스카이라인을 조망할 수 있습니다.',
+      '고도에 따라 계곡 활엽수림·오색 가을 단풍·아고산 억새 능선·화강암 암벽으로 자연스럽게 변화하는 지리산 식생을 사실적으로 구현했습니다.',
+      '능선 골짜기 사이를 천천히 떠다니는 다층 운해가 지리산 특유의 신령스러운 산악 분위기를 완성합니다.',
+    ],
+    detailsEn: [
+      'Features the iconic upright granite summit stele ("Jirisan Cheonwangbong 1,915m") flanked by Banyabong and Jeseokbong along the main spine.',
+      'Elevation-banded terrain transitions naturally from emerald valleys and autumn crimson maples to sub-alpine grass and pale granite crags.',
+      'Animated translucent cloud banks drift gently across the high saddle valleys for authentic Jirisan cloud-sea atmosphere.',
+    ],
+    historicalEra: '대한민국 제1호 국립공원 (1967년 지정)',
+    cameraPosition: [18, 76, -68],
+    cameraTarget: [0, 68, -148],
+    highlightCoordinates: [0, 82, -148],
+  },
+  {
+    id: 'samseonggung_sanctuary',
+    zone: 'jirisan_cheonghak',
+    nameKo: '삼성궁 돌탑 & 에메랄드 연못',
+    nameEn: 'Samseonggung Stone Pagodas & Emerald Pond',
+    nameHanja: '三聖宮 솟대 돌탑',
+    category: '명소',
+    summaryKo:
+      '환인·환웅·단군 세 성조를 모시는 배달민족 성전 삼성궁은 수십 년간 자연석을 쌓아 올린 원뿔형 솟대 돌탑과 마고성 돌문, 눈부신 에메랄드빛 산정 연못이 어우러진 지리산의 신비로운 명소입니다.',
+    summaryEn:
+      'Dedicated to Korea’s legendary founders Hwanin, Hwanung, and Dangun, Samseonggung is famed for its dozens of hand-stacked conical stone pagodas, megalith archways, and vivid emerald-jade alpine pond.',
+    detailsKo: [
+      '청학동 서쪽 능선 위 에메랄드빛 산정 연못을 중심으로 40여 기의 원뿔형 자연석 솟대 돌탑과 마고성 돌문이 성역을 이룹니다.',
+      '연못 북쪽 언덕 위 팔작 기와지붕의 배달성전 현판과 야간에 은은히 빛나는 돌탑 기도 등불이 신비로움을 더합니다.',
+      '자연석 돌담과 이끼 낀 화강암 호안이 지리산 적송 숲과 완벽하게 조화를 이룹니다.',
+    ],
+    detailsEn: [
+      'Over 40 hand-stacked conical dry-stone pagodas (doltap) and curved stone ramparts ring the luminous emerald-jade sanctuary pond.',
+      'Baedalseongjeon Sanctuary Pavilion overlooks the water from the northern granite terrace with traditional curved Paljak eaves.',
+      'Entered through a dramatic megalithic stone archway flanked by weathered granite cairns and red pines.',
+    ],
+    historicalEra: '현대 전통 성역 (1983년 건립 시작)',
+    cameraPosition: [-18, 30, 34],
+    cameraTarget: [-54, 16, -6],
+    highlightCoordinates: [-54, 24, -4],
+  },
+  {
+    id: 'cheonghak_seodang',
+    zone: 'jirisan_cheonghak',
+    nameKo: '청학동 서당 & 초가 도인촌',
+    nameEn: 'Cheonghakdong Seodang & Thatched Village',
+    nameHanja: '靑鶴書堂 · 草家村',
+    category: '한옥/전통',
+    summaryKo:
+      '전통 예절과 한학을 가르치는 청학서당을 중심으로, 황토벽과 둥근 볏짚 이엉을 얹은 초가집·돌담길·장승과 솟대가 옛 산골 마을의 고즈넉한 풍경을 고스란히 간직하고 있습니다.',
+    summaryEn:
+      'Centered on the traditional Cheonghak Seodang Confucian academy, this terraced mountain hamlet preserves golden thatched-roof cottages, stone courtyard walls, and guardian Jangseung & Sotdae totems.',
+    detailsKo: [
+      '팔작 기와지붕과 붉은 기둥, 청학서당 현판과 솟을대문을 갖춘 서당 본관이 마을 중심 단상 위에 자리합니다.',
+      '비탈진 돌축대 위에 둥근 초가지붕(이엉과 용마름)·툇마루·굴뚝을 갖춘 전통 초가집 10여 채와 기와 한옥이 옹기종기 모여 있습니다.',
+      '마을 어귀를 지키는 장승·솟대와 뒤편 계단식 하동 야생 녹차밭이 정겨운 한국 산촌의 풍광을 완성합니다.',
+    ],
+    detailsEn: [
+      'Cheonghak Seodang Hall features crimson pillars, curved Paljak giwa eaves, a calligraphy signboard, and a stone-walled gatehouse.',
+      'Ten sculpted thatched-roof Chogajip cottages with mud walls, wooden verandas, and stone chimneys step gracefully up the hillside.',
+      'Guardian Jangseung totem poles, Sotdae bird poles, and terraced green tea plots welcome visitors along the lower village lane.',
+    ],
+    historicalEra: '조선 후기~현대 전통 산촌 공동체',
+    cameraPosition: [12, 24, 38],
+    cameraTarget: [40, 16, 6],
+    highlightCoordinates: [40, 22, 4],
+  },
+  {
+    id: 'cheonghak_valley_waterfall',
+    zone: 'jirisan_cheonghak',
+    nameKo: '청학 계곡 · 폭포 & 목교',
+    nameEn: 'Cheonghak Gorge, Waterfall & Footbridge',
+    nameHanja: '靑鶴溪谷 · 瀑布 · 木橋',
+    category: '자연',
+    summaryKo:
+      '지리산 깊은 골짜기 암벽을 타고 2단으로 쏟아지는 청학 폭포와 맑은 옥빛 계곡수, 청학동과 삼성궁을 잇는 아치형 나무 목교와 절벽 위 청학정이 어우러진 청량한 계곡 명소입니다.',
+    summaryEn:
+      'A two-tier granite waterfall plunges into an emerald gorge pool, feeding the clear mountain stream spanned by an arched timber footbridge and overlooked by the cliffside Cheonghakjeong pavilion.',
+    detailsKo: [
+      '화강암 절벽 사이로 하얀 물보라를 일으키며 떨어지는 2단 청학 폭포와 푸른 소(沼)가 시원한 산악 경관을 연출합니다.',
+      '계곡 양안의 이끼 낀 바위들 위로 아치형 전통 목교가 놓여 청학동 서당 마을과 삼성궁 진입로를 자연스럽게 연결합니다.',
+      '계곡 서쪽 언덕 위 전통 정자 청학정에서 폭포와 마을, 천왕봉을 한눈에 조망할 수 있습니다.',
+    ],
+    detailsEn: [
+      'Cascades down dark wet granite cliffs in two foaming tiers into a turquoise plunge pool.',
+      'An arched wooden footbridge with crimson railings links the Cheonghakdong village lane to the Samseonggung trail.',
+      'Cheonghakjeong lookout pavilion perches on the western bluff overlooking the stream, bridge, and waterfall.',
+    ],
+    historicalEra: '지리산 남부 청학 계곡 자연 명소',
+    cameraPosition: [14, 21, 48],
+    cameraTarget: [-14, 11, -28],
+    highlightCoordinates: [-19, 20, -48],
+  },
 ];
 
 export const CAMERA_PRESETS: CameraPreset[] = [
@@ -1079,5 +1212,21 @@ export const CAMERA_PRESETS: CameraPreset[] = [
     titleEn: 'Cheongyeonru Bridge Pavilion',
     position: [32, 14, 104],
     target: [0, 6, 74],
+  },
+  {
+    id: 'jirisan_cheonghak_overview_preset',
+    zone: 'jirisan_cheonghak',
+    titleKo: '지리산 & 청학동 전경',
+    titleEn: 'Jirisan & Cheonghakdong Vista',
+    position: [26, 38, 128],
+    target: [-4, 24, -46],
+  },
+  {
+    id: 'jirisan_samseonggung_preset',
+    zone: 'jirisan_cheonghak',
+    titleKo: '삼성궁 돌탑 & 에메랄드 연못',
+    titleEn: 'Samseonggung Emerald Pond',
+    position: [-18, 30, 34],
+    target: [-54, 16, -6],
   },
 ];

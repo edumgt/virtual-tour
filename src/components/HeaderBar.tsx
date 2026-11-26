@@ -29,6 +29,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
   const isNamsan = activeZone === 'namsan_han';
   const isNamhae = activeZone === 'namhae_german';
   const isJeonju = activeZone === 'jeonju_hanok';
+  const isJirisan = activeZone === 'jirisan_cheonghak';
 
   const zoneTitle = isJamsil
     ? lang === 'ko'
@@ -46,6 +47,10 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
     ? lang === 'ko'
       ? '전주 한옥마을 & 경기전'
       : 'Jeonju Hanok Village'
+    : isJirisan
+    ? lang === 'ko'
+      ? '지리산 & 청학동 마을'
+      : 'Jirisan & Cheonghakdong'
     : lang === 'ko'
     ? '경복궁 & 광화문'
     : 'Gyeongbokgung & Gwanghwamun';
@@ -64,7 +69,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
         </button>
 
         <div className="w-7 h-7 rounded-lg bg-amber-600/25 border border-amber-500/45 flex items-center justify-center font-serif text-amber-300 font-bold text-xs shrink-0">
-          {isJamsil ? '湖' : isNamsan ? '南' : isNamhae ? '海' : isJeonju ? '全' : '景'}
+          {isJamsil ? '湖' : isNamsan ? '南' : isNamhae ? '海' : isJeonju ? '全' : isJirisan ? '智' : '景'}
         </div>
 
         <div className="flex items-center gap-2 min-w-0">

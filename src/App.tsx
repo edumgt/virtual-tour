@@ -108,6 +108,8 @@ export default function App() {
         ? 784
         : zone === 'jeonju_hanok'
         ? 880
+        : zone === 'jirisan_cheonghak'
+        ? 988
         : 440
     );
   };

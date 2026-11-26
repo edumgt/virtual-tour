@@ -17,6 +17,7 @@ import { buildSeokchonLotte } from './models/seokchonLotte';
 import { buildNamsanHannamBridge } from './models/namsanHannamBridge';
 import { buildNamhaeGermanVillage } from './models/namhaeGermanVillage';
 import { buildJeonjuHanokVillage } from './models/jeonjuHanokVillage';
+import { buildJirisanCheonghak } from './models/jirisanCheonghak';
 
 export interface SceneManagerOptions {
   container: HTMLDivElement;
@@ -77,13 +78,15 @@ export class SceneManager {
   private targetLookAt: [number, number, number] | null = null;
   private isTransitioning = false;
 
-  // District Zones (광화문·경복궁 / 석촌호수·롯데타워 / 남산·한남·한강대교 / 남해·독일마을 / 전주 한옥마을)
+  // District Zones (광화문·경복궁 / 석촌호수·롯데타워 / 남산·한남·한강대교 / 남해·독일마을 / 전주 한옥마을 / 지리산·청학동)
   private currentZone: SceneZone = 'gwanghwamun';
   private gwanghwamunGroup = new THREE.Group();
   private jamsilGroup = new THREE.Group();
   private namsanHanGroup = new THREE.Group();
   private namhaeGermanGroup = new THREE.Group();
   private jeonjuHanokGroup = new THREE.Group();
+  private jirisanGroup = new THREE.Group();
+  private jirisanUpdate: ((timeSec: number) => void) | null = null;
 
   // Bridge Crossing Animated Drive State
   private isBridgeDriving = false;
@@ -437,6 +440,31 @@ export class SceneManager {
     this.jeonjuHanokGroup.visible = this.currentZone === 'jeonju_hanok';
     this.scene.add(this.jeonjuHanokGroup);
 
+    // ========================================================
+    // Zone F: Mt. Jirisan & Cheonghakdong Village (지리산 · 청학동 마을 구역)
+    // ========================================================
+    this.jirisanGroup.name = 'zone_jirisan_cheonghak';
+    const jirisanBuilt = buildJirisanCheonghak(this.materials);
+    this.jirisanGroup.add(jirisanBuilt.group);
+    this.jirisanUpdate = jirisanBuilt.update;
+
+    // Warm evening lanterns (Cheonghak Seodang, Village Plaza, Samseonggung Pond, Cheonghakjeong Pavilion)
+    const jirisanLanternSpots = [
+      [40, 20, 8],
+      [34, 16, 34],
+      [-54, 21, -8],
+      [-20, 14, 44],
+    ];
+    jirisanLanternSpots.forEach(([lx, ly, lz]) => {
+      const pl = new THREE.PointLight(0xffb85c, 0.0, 85, 1.45);
+      pl.position.set(lx, ly, lz);
+      this.jirisanGroup.add(pl);
+      this.lanternLights.push(pl);
+    });
+
+    this.jirisanGroup.visible = this.currentZone === 'jirisan_cheonghak';
+    this.scene.add(this.jirisanGroup);
+
     // Interactive Floating Landmark Discovery Badges (클릭 가능한 문화유산 및 현대 랜드마크 마커)
     this.createDiscoveryMarkers();
   }
@@ -486,6 +514,12 @@ export class SceneManager {
       { id: 'jeondong_cathedral', zone: 'jeonju_hanok', pos: [-78, 29, 18] },
       { id: 'omokdae_pavilion', zone: 'jeonju_hanok', pos: [86, 28, 28] },
       { id: 'cheongyeonru_stream', zone: 'jeonju_hanok', pos: [0, 14, 74] },
+      // Jirisan & Cheonghakdong Village Landmarks
+      { id: 'cheonghakdong_village', zone: 'jirisan_cheonghak', pos: [38, 22, 8] },
+      { id: 'jirisan_cheonwangbong', zone: 'jirisan_cheonghak', pos: [0, 82, -148] },
+      { id: 'samseonggung_sanctuary', zone: 'jirisan_cheonghak', pos: [-54, 24, -4] },
+      { id: 'cheonghak_seodang', zone: 'jirisan_cheonghak', pos: [40, 22, 4] },
+      { id: 'cheonghak_valley_waterfall', zone: 'jirisan_cheonghak', pos: [-19, 20, -48] },
     ];
 
     const beaconGeo = new THREE.SphereGeometry(0.7, 12, 10);
@@ -522,6 +556,8 @@ export class SceneManager {
           ? this.namhaeGermanGroup
           : item.zone === 'jeonju_hanok'
           ? this.jeonjuHanokGroup
+          : item.zone === 'jirisan_cheonghak'
+          ? this.jirisanGroup
           : this.gwanghwamunGroup;
       targetParent.add(markerGroup);
 
@@ -757,12 +793,21 @@ export class SceneManager {
       }
 
       const isPanoramicZone = this.currentZone !== 'gwanghwamun';
+      const isJirisanZone = this.currentZone === 'jirisan_cheonghak';
       const fogHex = this.currentTimePreset === 'sunset' ? 0xe5b291 : config.fogColor;
       this.scene.background = new THREE.Color(fogHex);
       if (this.scene.fog instanceof THREE.Fog) {
         this.scene.fog.color.setHex(fogHex);
-        this.scene.fog.near = isPanoramicZone ? Math.max(config.fogNear, 190) : config.fogNear;
-        this.scene.fog.far = isPanoramicZone ? Math.max(config.fogFar, 680) : config.fogFar;
+        this.scene.fog.near = isJirisanZone
+          ? Math.max(config.fogNear, 240)
+          : isPanoramicZone
+          ? Math.max(config.fogNear, 190)
+          : config.fogNear;
+        this.scene.fog.far = isJirisanZone
+          ? Math.max(config.fogFar, 820)
+          : isPanoramicZone
+          ? Math.max(config.fogFar, 680)
+          : config.fogFar;
       }
 
       this.renderer.toneMappingExposure =
@@ -820,10 +865,13 @@ export class SceneManager {
     this.namsanHanGroup.visible = zone === 'namsan_han';
     this.namhaeGermanGroup.visible = zone === 'namhae_german';
     this.jeonjuHanokGroup.visible = zone === 'jeonju_hanok';
+    this.jirisanGroup.visible = zone === 'jirisan_cheonghak';
 
     if (!this.isSoftwareGl) {
       const bound =
-        zone === 'namsan_han' || zone === 'namhae_german' || zone === 'jeonju_hanok'
+        zone === 'jirisan_cheonghak'
+          ? 160
+          : zone === 'namsan_han' || zone === 'namhae_german' || zone === 'jeonju_hanok'
           ? 140
           : zone === 'jamsil'
           ? 130
@@ -832,7 +880,8 @@ export class SceneManager {
       this.sunLight.shadow.camera.right = bound;
       this.sunLight.shadow.camera.top = bound;
       this.sunLight.shadow.camera.bottom = -bound;
-      this.sunLight.shadow.camera.far = zone === 'gwanghwamun' ? 180 : 300;
+      this.sunLight.shadow.camera.far =
+        zone === 'jirisan_cheonghak' ? 360 : zone === 'gwanghwamun' ? 180 : 300;
       this.sunLight.shadow.camera.updateProjectionMatrix();
     }
 
@@ -914,6 +963,9 @@ export class SceneManager {
     this.materials.jeondongBrick.wireframe = isWireframe;
     this.materials.hanokWall.wireframe = isWireframe;
     this.materials.jeonjuWater.wireframe = isWireframe;
+    this.materials.chogaRoof.wireframe = isWireframe;
+    this.materials.doltapStone.wireframe = isWireframe;
+    this.materials.samseongWater.wireframe = isWireframe;
 
     if (mode === 'night_lanterns') {
       this.setTimePreset('night');
@@ -1134,8 +1186,9 @@ export class SceneManager {
         this.controls.target.z,
       ];
 
-      const newPos = dampVector3(currentPos, this.targetCamPos, 4.0, dt);
-      const newTarget = dampVector3(currentTarget, this.targetLookAt, 4.0, dt);
+      const dampSpeed = this.isSoftwareGl ? 14.0 : 4.2;
+      const newPos = dampVector3(currentPos, this.targetCamPos, dampSpeed, dt);
+      const newTarget = dampVector3(currentTarget, this.targetLookAt, dampSpeed, dt);
 
       this.camera.position.set(...newPos);
       this.controls.target.set(...newTarget);
@@ -1154,9 +1207,12 @@ export class SceneManager {
       }
     }
 
-    // Update environmental weather particles (snow or rain) and live water wave shaders
+    // Update environmental weather particles (snow or rain), water shaders, and Jirisan cloud sea
     this.updateWeather(dt, now * 0.001);
     this.materials.updateWaterTime(now * 0.001);
+    if (this.currentZone === 'jirisan_cheonghak' && this.jirisanUpdate) {
+      this.jirisanUpdate(now * 0.001);
+    }
 
     if (this.renderer.xr.isPresenting) {
       // In WebXR presenting mode, Three.js internal XRManager renders stereoscopic views

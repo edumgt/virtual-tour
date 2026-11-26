@@ -1947,3 +1947,129 @@ export function createHanokWallTexture(): THREE.CanvasTexture {
   texture.colorSpace = THREE.SRGBColorSpace;
   return texture;
 }
+
+/**
+ * Creates authentic Korean woven rice-straw thatched roof texture (지리산 청학동 초가지붕 이엉)
+ */
+export function createThatchRoofTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 512;
+  const ctx = canvas.getContext('2d')!;
+
+  // Sun-weathered warm golden-ochre rice straw base
+  const grad = ctx.createLinearGradient(0, 0, 0, 512);
+  grad.addColorStop(0, '#c6a361');
+  grad.addColorStop(0.5, '#b48f4f');
+  grad.addColorStop(1, '#96763f');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 512, 512);
+
+  // Overlapping horizontal thatch courses (겹겹이 얹은 이엉 단)
+  const layers = 8;
+  const layerH = 512 / layers;
+  for (let l = 0; l < layers; l++) {
+    const yBase = l * layerH;
+    // Soft shadow beneath each overlapping straw tier
+    const sh = ctx.createLinearGradient(0, yBase, 0, yBase + 14);
+    sh.addColorStop(0, 'rgba(54, 38, 18, 0.42)');
+    sh.addColorStop(1, 'rgba(54, 38, 18, 0)');
+    ctx.fillStyle = sh;
+    ctx.fillRect(0, yBase, 512, 14);
+  }
+
+  // Dense vertical straw stalks & golden highlights
+  for (let i = 0; i < 3600; i++) {
+    const x = ((i * 73) % 512) + Math.sin(i * 1.7) * 1.5;
+    const y = (i * 41) % 512;
+    const len = 14 + (i % 24);
+    const tone = i % 5;
+    ctx.strokeStyle =
+      tone === 0
+        ? 'rgba(232, 206, 142, 0.55)'
+        : tone === 1
+        ? 'rgba(138, 108, 56, 0.48)'
+        : tone === 2
+        ? 'rgba(92, 68, 34, 0.42)'
+        : tone === 3
+        ? 'rgba(198, 166, 98, 0.5)'
+        : 'rgba(164, 134, 76, 0.44)';
+    ctx.lineWidth = 1 + (i % 2) * 0.6;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + Math.sin(i * 0.37) * 2.2, y + len);
+    ctx.stroke();
+  }
+
+  // Traditional woven straw rope grid (고삿줄/새끼줄 그물)
+  ctx.strokeStyle = 'rgba(112, 84, 42, 0.36)';
+  ctx.lineWidth = 2.2;
+  for (let y = 32; y < 512; y += 64) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(512, y);
+    ctx.stroke();
+  }
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.wrapT = THREE.RepeatWrapping;
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+
+/**
+ * Creates stacked dry-stone masonry texture with moss accents for Samseonggung Doltap & mountain stone walls (삼성궁 돌탑 · 산골 돌담)
+ */
+export function createDoltapStoneTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 512;
+  const ctx = canvas.getContext('2d')!;
+
+  // Deep crevice shadow background
+  ctx.fillStyle = '#2d2b28';
+  ctx.fillRect(0, 0, 512, 512);
+
+  // Irregular stacked flat mountain granite/slate slabs (편평한 자연석 겹쌓기)
+  const rows = 22;
+  const rowH = 512 / rows;
+  for (let r = 0; r < rows; r++) {
+    let x = -((r * 37) % 44);
+    const y = r * rowH;
+    let col = 0;
+    while (x < 512) {
+      const w = 36 + (((r * 19 + col * 31) & 15) * 3.4);
+      const h = rowH - 2.4;
+      const shade = ((r * 13 + col * 23) % 7) - 3;
+      const baseR = 114 + shade * 9;
+      const baseG = 112 + shade * 8;
+      const baseB = 104 + shade * 7;
+
+      ctx.fillStyle = `rgb(${baseR}, ${baseG}, ${baseB})`;
+      ctx.beginPath();
+      ctx.roundRect(x + 1.5, y + 1.2, w - 3, h, 4);
+      ctx.fill();
+
+      // Sunlit upper slab bevel
+      ctx.fillStyle = 'rgba(235, 232, 222, 0.22)';
+      ctx.fillRect(x + 4, y + 2, Math.max(6, w - 10), 2.5);
+
+      // Occasional Jirisan mountain lichen / emerald moss fleck in crevices
+      if ((r * 7 + col * 11) % 9 === 0) {
+        ctx.fillStyle = 'rgba(72, 108, 56, 0.52)';
+        ctx.fillRect(x + 3, y + h - 2.5, Math.min(20, w * 0.45), 3.2);
+      }
+
+      x += w;
+      col++;
+    }
+  }
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.wrapT = THREE.RepeatWrapping;
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+

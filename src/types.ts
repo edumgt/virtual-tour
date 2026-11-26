@@ -1,4 +1,10 @@
-export type SceneZone = 'gwanghwamun' | 'jamsil' | 'namsan_han' | 'namhae_german' | 'jeonju_hanok';
+export type SceneZone =
+  | 'gwanghwamun'
+  | 'jamsil'
+  | 'namsan_han'
+  | 'namhae_german'
+  | 'jeonju_hanok'
+  | 'jirisan_cheonghak';
 
 export type TimePreset = 'day' | 'sunset' | 'night' | 'dawn';
 
@@ -21,7 +27,19 @@ export interface LandmarkInfo {
   nameKo: string;
   nameEn: string;
   nameHanja: string;
-  category: '국보' | '사적' | '명소' | '조각/상징' | '자연' | '건축/기법' | '마천루' | '테마파크' | '한강/교량' | '해안/마을' | '한옥/전통';
+  category:
+    | '국보'
+    | '사적'
+    | '명소'
+    | '조각/상징'
+    | '자연'
+    | '건축/기법'
+    | '마천루'
+    | '테마파크'
+    | '한강/교량'
+    | '해안/마을'
+    | '한옥/전통'
+    | '산악/전통';
   summaryKo: string;
   summaryEn: string;
   detailsKo: string[];
