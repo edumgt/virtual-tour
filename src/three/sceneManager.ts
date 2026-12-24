@@ -522,24 +522,26 @@ export class SceneManager {
       { id: 'cheonghak_valley_waterfall', zone: 'jirisan_cheonghak', pos: [-19, 20, -48] },
     ];
 
-    const beaconGeo = new THREE.SphereGeometry(0.7, 12, 10);
-    const ringGeo = new THREE.RingGeometry(0.9, 1.3, 16);
+    const beaconGeo = new THREE.OctahedronGeometry(0.42, 0);
+    const ringGeo = new THREE.RingGeometry(0.56, 0.72, 24);
 
     markerData.forEach((item) => {
       const markerGroup = new THREE.Group();
       markerGroup.position.set(item.pos[0], item.pos[1], item.pos[2]);
 
       const beaconMat = new THREE.MeshBasicMaterial({
-        color: 0xffd700,
-        wireframe: true,
+        color: 0xffe49e,
+        transparent: true,
+        opacity: 0.72,
       });
       const beacon = new THREE.Mesh(beaconGeo, beaconMat);
 
       const ringMat = new THREE.MeshBasicMaterial({
-        color: 0xffe066,
+        color: 0xffd27a,
         side: THREE.DoubleSide,
         transparent: true,
-        opacity: 0.85,
+        opacity: 0.46,
+        depthWrite: false,
       });
       const ring = new THREE.Mesh(ringGeo, ringMat);
       ring.rotation.x = -Math.PI * 0.5;
@@ -732,19 +734,37 @@ export class SceneManager {
       this.ambientLight.intensity = Math.max(config.ambientIntensity, 0.4);
       this.renderer.toneMappingExposure = config.exposure * 0.9;
     } else {
-      this.sunLight.color.setHex(config.sunColor);
-      this.sunLight.intensity = config.sunIntensity;
-      this.sunLight.position.set(...config.sunPosition);
+      const isJirisanZone = this.currentZone === 'jirisan_cheonghak';
+      const activeSunPos: [number, number, number] = isJirisanZone
+        ? this.currentTimePreset === 'sunset'
+          ? [-108, 34, 72]
+          : this.currentTimePreset === 'dawn'
+          ? [102, 28, 64]
+          : this.currentTimePreset === 'night'
+          ? [32, 68, -40]
+          : [94, 52, 62]
+        : config.sunPosition;
+
+      this.sunLight.color.setHex(
+        isJirisanZone && this.currentTimePreset === 'sunset' ? 0xff9b4a : config.sunColor
+      );
+      this.sunLight.intensity =
+        isJirisanZone && this.currentTimePreset === 'day'
+          ? config.sunIntensity * 1.18
+          : isJirisanZone && this.currentTimePreset === 'sunset'
+          ? config.sunIntensity * 1.25
+          : config.sunIntensity;
+      this.sunLight.position.set(...activeSunPos);
 
       // Opposite-sun rim light for clean silhouette edge separation
       this.rimLight.position.set(
-        -config.sunPosition[0] * 0.85,
-        Math.max(22, config.sunPosition[1] * 0.55),
-        -config.sunPosition[2] * 0.85
+        -activeSunPos[0] * 0.85,
+        Math.max(22, activeSunPos[1] * 0.55),
+        -activeSunPos[2] * 0.85
       );
       if (this.currentTimePreset === 'sunset') {
         this.rimLight.color.setHex(0xffb88c);
-        this.rimLight.intensity = 0.55;
+        this.rimLight.intensity = isJirisanZone ? 0.65 : 0.55;
       } else if (this.currentTimePreset === 'dawn') {
         this.rimLight.color.setHex(0xfbc8a8);
         this.rimLight.intensity = 0.45;
@@ -753,14 +773,19 @@ export class SceneManager {
         this.rimLight.intensity = 0.38;
       } else {
         this.rimLight.color.setHex(0x9ec8f5);
-        this.rimLight.intensity = 0.48;
+        this.rimLight.intensity = isJirisanZone ? 0.52 : 0.48;
       }
 
       this.hemiLight.color.setHex(config.hemiSkyColor);
       this.hemiLight.groundColor.setHex(config.hemiGroundColor);
-      this.hemiLight.intensity = config.hemiIntensity;
+      this.hemiLight.intensity =
+        isJirisanZone && this.currentTimePreset === 'day'
+          ? config.hemiIntensity * 0.9
+          : config.hemiIntensity;
 
-      this.ambientLight.intensity = config.ambientIntensity;
+      this.ambientLight.intensity = isJirisanZone
+        ? config.ambientIntensity * 0.82
+        : config.ambientIntensity;
 
       // Configure physical Rayleigh/Mie sky shader for Clear weather
       const isNight = this.currentTimePreset === 'night';
@@ -769,49 +794,56 @@ export class SceneManager {
       if (this.moonMesh) this.moonMesh.visible = isNight;
 
       if (!isNight) {
-        const sunDir = new THREE.Vector3(...config.sunPosition).normalize();
+        const sunDir = new THREE.Vector3(...activeSunPos).normalize();
         if (this.currentTimePreset === 'sunset') {
-          skyUniforms['turbidity'].value = 9.5;
-          skyUniforms['rayleigh'].value = 3.1;
-          skyUniforms['mieCoefficient'].value = 0.009;
+          skyUniforms['turbidity'].value = 10.5;
+          skyUniforms['rayleigh'].value = 3.35;
+          skyUniforms['mieCoefficient'].value = 0.011;
           skyUniforms['mieDirectionalG'].value = 0.86;
-          sunDir.set(-0.88, 0.075, -0.46).normalize();
+          sunDir.set(-0.82, 0.095, -0.52).normalize();
         } else if (this.currentTimePreset === 'dawn') {
-          skyUniforms['turbidity'].value = 5.5;
-          skyUniforms['rayleigh'].value = 2.4;
-          skyUniforms['mieCoefficient'].value = 0.005;
+          skyUniforms['turbidity'].value = 6.0;
+          skyUniforms['rayleigh'].value = 2.55;
+          skyUniforms['mieCoefficient'].value = 0.0055;
           skyUniforms['mieDirectionalG'].value = 0.8;
           sunDir.set(0.75, 0.16, 0.58).normalize();
         } else {
-          skyUniforms['turbidity'].value = 1.9;
-          skyUniforms['rayleigh'].value = 2.35;
-          skyUniforms['mieCoefficient'].value = 0.0022;
-          skyUniforms['mieDirectionalG'].value = 0.76;
-          sunDir.set(0.42, 0.44, 0.79).normalize();
+          skyUniforms['turbidity'].value = isJirisanZone ? 2.4 : 1.9;
+          skyUniforms['rayleigh'].value = isJirisanZone ? 2.15 : 2.35;
+          skyUniforms['mieCoefficient'].value = isJirisanZone ? 0.003 : 0.0022;
+          skyUniforms['mieDirectionalG'].value = 0.78;
+          sunDir.set(0.55, 0.36, 0.74).normalize();
         }
         skyUniforms['sunPosition'].value.copy(sunDir.multiplyScalar(1000));
       }
 
       const isPanoramicZone = this.currentZone !== 'gwanghwamun';
-      const isJirisanZone = this.currentZone === 'jirisan_cheonghak';
-      const fogHex = this.currentTimePreset === 'sunset' ? 0xe5b291 : config.fogColor;
+      const fogHex = this.currentTimePreset === 'sunset'
+        ? (isJirisanZone ? 0xd99262 : 0xe5b291)
+        : isJirisanZone && this.currentTimePreset === 'day'
+        ? 0xcbdcf0
+        : config.fogColor;
       this.scene.background = new THREE.Color(fogHex);
       if (this.scene.fog instanceof THREE.Fog) {
         this.scene.fog.color.setHex(fogHex);
         this.scene.fog.near = isJirisanZone
-          ? Math.max(config.fogNear, 240)
+          ? this.currentTimePreset === 'sunset' || this.currentTimePreset === 'dawn'
+            ? 145
+            : 185
           : isPanoramicZone
           ? Math.max(config.fogNear, 190)
           : config.fogNear;
         this.scene.fog.far = isJirisanZone
-          ? Math.max(config.fogFar, 820)
+          ? this.currentTimePreset === 'sunset' || this.currentTimePreset === 'dawn'
+            ? 560
+            : 690
           : isPanoramicZone
           ? Math.max(config.fogFar, 680)
           : config.fogFar;
       }
 
       this.renderer.toneMappingExposure =
-        this.currentTimePreset === 'sunset' ? config.exposure * 0.94 : config.exposure * 0.96;
+        this.currentTimePreset === 'sunset' ? config.exposure * 0.96 : config.exposure * 0.97;
     }
 
     this.lanternLights.forEach((light) => {

@@ -37,6 +37,8 @@ import {
   createWorldGroundTexture,
   createThatchRoofTexture,
   createDoltapStoneTexture,
+  createJirisanTerrainDetailTexture,
+  createJirisanTerrainBumpTexture,
 } from './textures';
 
 export interface PalaceMaterials {
@@ -108,6 +110,7 @@ export interface PalaceMaterials {
   chogaRoof: THREE.MeshStandardMaterial;
   doltapStone: THREE.MeshStandardMaterial;
   samseongWater: THREE.MeshPhysicalMaterial;
+  jirisanTerrain: THREE.MeshStandardMaterial;
   wireframeMode: boolean;
   updateWaterTime: (timeSec: number) => void;
   dispose: () => void;
@@ -834,36 +837,42 @@ export function initPalaceMaterials(maxAnisotropy = 4): PalaceMaterials {
 
   // 64. Jirisan Cheonghakdong Traditional Thatched Straw Roof (청학동 초가지붕)
   const chogaRoofTex = applyAniso(createThatchRoofTexture());
-  chogaRoofTex.repeat.set(3.2, 2.2);
+  chogaRoofTex.repeat.set(3.4, 2.4);
   const chogaRoof = new THREE.MeshStandardMaterial({
     map: chogaRoofTex,
-    color: 0xd6bc8c,
-    roughness: 0.94,
+    bumpMap: chogaRoofTex,
+    bumpScale: 0.14,
+    color: 0xcab07e,
+    roughness: 0.96,
     metalness: 0.01,
   });
 
   // 65. Samseonggung Stacked Dry-Stone Pagoda & Mountain Wall (삼성궁 돌탑 · 산골 돌담)
   const doltapStoneTex = applyAniso(createDoltapStoneTexture());
-  doltapStoneTex.repeat.set(2.5, 2.5);
+  doltapStoneTex.repeat.set(2.8, 2.4);
   const doltapStone = new THREE.MeshStandardMaterial({
     map: doltapStoneTex,
-    color: 0xb0aca2,
-    roughness: 0.92,
-    metalness: 0.04,
+    bumpMap: doltapStoneTex,
+    bumpScale: 0.16,
+    color: 0xa29d93,
+    roughness: 0.94,
+    metalness: 0.03,
   });
 
-  // 66. Samseonggung Emerald-Jade Alpine Pond & Cheonghak Valley Water (삼성궁 에메랄드 연못 · 청학 계곡수)
+  // 66. Samseonggung Deep Emerald-Jade Alpine Pond & Cheonghak Valley Water (삼성궁 깊은 비취빛 연못 · 청학 계곡수)
   const samseongWater = new THREE.MeshPhysicalMaterial({
-    color: 0x085e50,
-    roughness: 0.22,
-    metalness: 0.06,
-    clearcoat: 0.45,
+    color: 0xffffff,
+    roughness: 0.16,
+    metalness: 0.04,
+    clearcoat: 0.36,
     clearcoatRoughness: 0.22,
+    envMapIntensity: 0.55,
     normalMap: pondWaterNormalTex,
-    normalScale: new THREE.Vector2(0.36, 0.36),
+    normalScale: new THREE.Vector2(0.65, 0.65),
     transparent: true,
     opacity: 0.94,
   });
+  samseongWater.customProgramCacheKey = () => 'samseong_jade_water_v3';
   samseongWater.onBeforeCompile = (shader) => {
     shader.uniforms.uWaterTime = waterTimeUniform;
     shader.vertexShader = shader.vertexShader
@@ -876,8 +885,9 @@ export function initPalaceMaterials(maxAnisotropy = 4): PalaceMaterials {
       .replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
-        float jWave = sin(transformed.x * 0.22 + uWaterTime * 1.6) * 0.035 + cos(transformed.y * 0.28 - uWaterTime * 1.2) * 0.025;
-        transformed.z += jWave;
+        vec4 jWorld = modelMatrix * vec4(transformed, 1.0);
+        float jWave = sin(jWorld.x * 0.42 + uWaterTime * 1.9) * 0.025 + cos(jWorld.z * 0.36 - uWaterTime * 2.2) * 0.022;
+        transformed.y += jWave;
         vJiriWaterPos = (modelMatrix * vec4(transformed, 1.0)).xyz;`
       );
     shader.fragmentShader = shader.fragmentShader
@@ -890,14 +900,53 @@ export function initPalaceMaterials(maxAnisotropy = 4): PalaceMaterials {
       .replace(
         '#include <color_fragment>',
         `#include <color_fragment>
-        float jadeDepth = smoothstep(-32.0, -56.0, vJiriWaterPos.x) * smoothstep(22.0, -4.0, vJiriWaterPos.z);
-        vec3 turquoiseShallow = vec3(0.06, 0.44, 0.38);
-        vec3 deepJade = vec3(0.015, 0.24, 0.21);
-        diffuseColor.rgb = mix(turquoiseShallow, deepJade, clamp(jadeDepth * 0.85, 0.0, 1.0));
-        float sparkle = sin(vJiriWaterPos.x * 0.45 + uWaterTime * 1.9 + cos(vJiriWaterPos.z * 0.42)) * 0.5 + 0.5;
-        diffuseColor.rgb += vec3(0.03, 0.07, 0.06) * smoothstep(0.76, 1.0, sparkle);`
+        // Linear-space deep mineral emerald-jade depth centered on Samseonggung pond (-54, -3)
+        float distPondCenter = length((vJiriWaterPos.xz - vec2(-54.0, -3.0)) / vec2(14.5, 10.8));
+        float isPond = 1.0 - smoothstep(1.02, 1.32, distPondCenter);
+        float pondDepth = clamp(1.0 - distPondCenter, 0.0, 1.0);
+
+        vec3 deepJade = vec3(0.004, 0.044, 0.036);
+        vec3 midEmerald = vec3(0.011, 0.095, 0.072);
+        vec3 bankMoss = vec3(0.018, 0.048, 0.028);
+
+        // Mountain stream alternates dark rocky shallows and deeper jade pools
+        float streamFlow = sin(vJiriWaterPos.z * 0.22 - uWaterTime * 1.15 + sin(vJiriWaterPos.x * 0.35)) * 0.5 + 0.5;
+        vec3 streamDeep = vec3(0.006, 0.048, 0.046);
+        vec3 streamShallow = vec3(0.014, 0.078, 0.068);
+        vec3 streamCol = mix(streamDeep, streamShallow, streamFlow * 0.65);
+
+        vec3 pondCol = mix(bankMoss, mix(midEmerald, deepJade, smoothstep(0.18, 0.78, pondDepth)), smoothstep(0.0, 0.24, pondDepth));
+        diffuseColor.rgb = mix(streamCol, pondCol, isPond);
+
+        // Organic broken whitewater rapids flecks down the valley stream
+        float f1 = sin(vJiriWaterPos.z * 0.65 - uWaterTime * 2.6 + sin(vJiriWaterPos.x * 1.7) * 2.1) * 0.5 + 0.5;
+        float f2 = cos(vJiriWaterPos.z * 1.85 - uWaterTime * 3.4 + sin(vJiriWaterPos.x * 3.1 + vJiriWaterPos.z * 0.4) * 1.8) * 0.5 + 0.5;
+        float f3 = sin(vJiriWaterPos.x * 2.8 + vJiriWaterPos.z * 2.3 - uWaterTime * 2.2) * 0.5 + 0.5;
+        float rapidsMask = (1.0 - isPond) * smoothstep(0.62, 0.94, f1 * f2 * f3 * 1.65) * 0.32;
+
+        // Swirling plunge-pool foam directly below Cheonghak Waterfall (-19, -45.5)
+        float plungeDist = length(vJiriWaterPos.xz - vec2(-19.0, -45.5));
+        float poolNoise = sin(vJiriWaterPos.z * 0.85 + uWaterTime * 3.1 + sin(vJiriWaterPos.x * 1.1) * 1.5) * 0.5 + 0.5;
+        float poolFoam = (1.0 - smoothstep(1.8, 8.2, plungeDist)) * smoothstep(0.28, 0.82, poolNoise) * 0.62;
+
+        // Gentle specular sheen tint on ripple crests (deep jade-teal, never pastel cyan)
+        float edgeRipple = sin(vJiriWaterPos.x * 0.62 - uWaterTime * 2.0 + cos(vJiriWaterPos.z * 0.52)) * 0.5 + 0.5;
+        diffuseColor.rgb += vec3(0.008, 0.022, 0.018) * smoothstep(0.78, 1.0, edgeRipple);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62, 0.72, 0.70), clamp(max(poolFoam, rapidsMask), 0.0, 0.68));`
       );
   };
+
+  // 67. Seamless pixel-level fBM mountain terrain material with granite bump relief
+  const jirisanDetailTex = applyAniso(createJirisanTerrainDetailTexture());
+  const jirisanBumpTex = applyAniso(createJirisanTerrainBumpTexture());
+  const jirisanTerrain = new THREE.MeshStandardMaterial({
+    map: jirisanDetailTex,
+    bumpMap: jirisanBumpTex,
+    bumpScale: 0.45,
+    vertexColors: true,
+    roughness: 0.95,
+    metalness: 0.02,
+  });
 
   const allMaterials: THREE.Material[] = [
     giwaRoof,
@@ -962,6 +1011,7 @@ export function initPalaceMaterials(maxAnisotropy = 4): PalaceMaterials {
     chogaRoof,
     doltapStone,
     samseongWater,
+    jirisanTerrain,
   ];
 
   const allTextures: THREE.Texture[] = [
@@ -1003,6 +1053,8 @@ export function initPalaceMaterials(maxAnisotropy = 4): PalaceMaterials {
     worldGroundTex,
     chogaRoofTex,
     doltapStoneTex,
+    jirisanDetailTex,
+    jirisanBumpTex,
   ];
 
   return {
@@ -1068,6 +1120,7 @@ export function initPalaceMaterials(maxAnisotropy = 4): PalaceMaterials {
     chogaRoof,
     doltapStone,
     samseongWater,
+    jirisanTerrain,
     wireframeMode: false,
     updateWaterTime: (timeSec: number) => {
       waterTimeUniform.value = timeSec;

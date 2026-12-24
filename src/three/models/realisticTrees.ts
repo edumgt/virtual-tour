@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 /**
  * Perturbs vertices organically along normals/radial vector to remove geometric sphere/icosahedron regularity
@@ -14,21 +14,28 @@ function buildOrganicFoliageLobe(
   ty: number,
   tz: number,
   seed: number,
-  roughnessAmp = 0.16
+  roughnessAmp = 0.14
 ): THREE.BufferGeometry {
-  const rawGeo = new THREE.IcosahedronGeometry(radius, 1);
-  const geo = rawGeo.index ? rawGeo.toNonIndexed() : rawGeo;
-  const pos = geo.attributes.position;
-  for (let i = 0; i < pos.count; i++) {
-    const vx = pos.getX(i);
-    const vy = pos.getY(i);
-    const vz = pos.getZ(i);
-    const n1 = Math.sin(vx * 3.1 + vy * 2.4 + seed) * Math.cos(vz * 2.9 - seed * 0.7);
-    const n2 = Math.sin(vz * 5.2 + vx * 4.3 + seed * 1.9);
-    const factor = 1 + n1 * roughnessAmp + n2 * (roughnessAmp * 0.45);
-    pos.setXYZ(i, vx * factor * sx + tx, vy * factor * sy + ty, vz * factor * sz + tz);
+  const baseGeo = new THREE.IcosahedronGeometry(radius, 2);
+  // IcosahedronGeometry is non-indexed by default in Three.js; strip normals and weld shared vertices first
+  baseGeo.deleteAttribute('normal');
+  const rawGeo = mergeVertices(baseGeo, 1e-4);
+  baseGeo.dispose();
+  // Perturb vertices while indexed so shared vertices keep smooth blended normals
+  const rawPos = rawGeo.attributes.position;
+  for (let i = 0; i < rawPos.count; i++) {
+    const vx = rawPos.getX(i);
+    const vy = rawPos.getY(i);
+    const vz = rawPos.getZ(i);
+    const n1 = Math.sin(vx * 2.1 + vy * 1.8 + seed) * Math.cos(vz * 1.9 - seed * 0.7);
+    const n2 = Math.sin(vz * 3.4 + vx * 2.9 + seed * 1.9);
+    const factor = 1 + n1 * roughnessAmp + n2 * (roughnessAmp * 0.35);
+    rawPos.setXYZ(i, vx * factor * sx + tx, vy * factor * sy + ty, vz * factor * sz + tz);
   }
-  geo.computeVertexNormals();
+  rawGeo.computeVertexNormals();
+  // De-index AFTER computing smooth normals so mergeGeometries preserves organic shading
+  const geo = rawGeo.index ? rawGeo.toNonIndexed() : rawGeo;
+  if (rawGeo.index) rawGeo.dispose();
   return geo;
 }
 
@@ -193,6 +200,31 @@ export function createHeroKoreanPine(
   tree.scale.setScalar(scale * 1.18);
   tree.rotation.y = seed * 2.1;
   return tree;
+}
+
+/**
+ * Sub-alpine Korean Fir Trunk (지리산 구상나무 수피 줄기)
+ */
+export function createKoreanFirTrunkGeometry(): THREE.BufferGeometry {
+  return safeMerge([
+    buildLimbSegment(0, 0, 0, 0.04, 4.9, 0.02, 0.28, 0.06, 7),
+    buildLimbSegment(0, 0, 0, 0.02, 0.65, 0.0, 0.36, 0.25, 7),
+  ]);
+}
+
+/**
+ * Sub-alpine Korean Fir Tiered Evergreen Crown (지리산 구상나무 원추형 침엽 수관)
+ */
+export function createKoreanFirCrownGeometry(): THREE.BufferGeometry {
+  const parts: THREE.BufferGeometry[] = [
+    buildOrganicFoliageLobe(1.38, 1.18, 0.48, 1.18, 0.0, 1.55, 0.0, 1.3, 0.2),
+    buildOrganicFoliageLobe(1.18, 1.14, 0.48, 1.14, 0.08, 2.35, -0.06, 2.7, 0.2),
+    buildOrganicFoliageLobe(0.98, 1.1, 0.5, 1.1, -0.06, 3.1, 0.05, 4.1, 0.2),
+    buildOrganicFoliageLobe(0.76, 1.04, 0.55, 1.04, 0.03, 3.85, -0.03, 5.5, 0.18),
+    buildOrganicFoliageLobe(0.52, 0.96, 0.72, 0.96, 0.0, 4.55, 0.0, 6.9, 0.16),
+    buildOrganicFoliageLobe(0.28, 0.85, 0.95, 0.85, 0.0, 5.15, 0.0, 8.2, 0.14),
+  ];
+  return safeMerge(parts);
 }
 
 /**

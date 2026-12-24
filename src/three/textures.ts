@@ -1957,57 +1957,89 @@ export function createThatchRoofTexture(): THREE.CanvasTexture {
   canvas.height = 512;
   const ctx = canvas.getContext('2d')!;
 
-  // Sun-weathered warm golden-ochre rice straw base
+  // Weathered mountain rice-straw base (deep warm golden-brown rather than flat yellow)
   const grad = ctx.createLinearGradient(0, 0, 0, 512);
-  grad.addColorStop(0, '#c6a361');
-  grad.addColorStop(0.5, '#b48f4f');
-  grad.addColorStop(1, '#96763f');
+  grad.addColorStop(0, '#9c7c48');
+  grad.addColorStop(0.5, '#86693a');
+  grad.addColorStop(1, '#5d4726');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 512, 512);
 
-  // Overlapping horizontal thatch courses (겹겹이 얹은 이엉 단)
-  const layers = 8;
+  // Overlapping horizontal thatch courses (겹겹이 얹은 이엉 단 + 처마 그늘)
+  const layers = 9;
   const layerH = 512 / layers;
   for (let l = 0; l < layers; l++) {
     const yBase = l * layerH;
-    // Soft shadow beneath each overlapping straw tier
-    const sh = ctx.createLinearGradient(0, yBase, 0, yBase + 14);
-    sh.addColorStop(0, 'rgba(54, 38, 18, 0.42)');
-    sh.addColorStop(1, 'rgba(54, 38, 18, 0)');
+    const sh = ctx.createLinearGradient(0, yBase, 0, yBase + 18);
+    sh.addColorStop(0, 'rgba(34, 22, 10, 0.56)');
+    sh.addColorStop(1, 'rgba(34, 22, 10, 0)');
     ctx.fillStyle = sh;
-    ctx.fillRect(0, yBase, 512, 14);
+    ctx.fillRect(0, yBase, 512, 18);
+    // Sun-bleached rim highlight on lower lip of each bundle
+    ctx.fillStyle = 'rgba(214, 182, 122, 0.16)';
+    ctx.fillRect(0, yBase + layerH - 5, 512, 3);
   }
 
-  // Dense vertical straw stalks & golden highlights
-  for (let i = 0; i < 3600; i++) {
-    const x = ((i * 73) % 512) + Math.sin(i * 1.7) * 1.5;
-    const y = (i * 41) % 512;
-    const len = 14 + (i % 24);
-    const tone = i % 5;
+  // Dense vertical straw stalks & sunlit weathered tones
+  let seed = 71293;
+  const rand = () => {
+    seed = (seed * 1664525 + 1013904223) % 4294967296;
+    return seed / 4294967296;
+  };
+  for (let i = 0; i < 4800; i++) {
+    const x = rand() * 512;
+    const y = rand() * 512;
+    const len = 10 + rand() * 26;
+    const tone = i % 6;
     ctx.strokeStyle =
       tone === 0
-        ? 'rgba(232, 206, 142, 0.55)'
+        ? 'rgba(208, 178, 114, 0.48)'
         : tone === 1
-        ? 'rgba(138, 108, 56, 0.48)'
+        ? 'rgba(118, 92, 48, 0.52)'
         : tone === 2
-        ? 'rgba(92, 68, 34, 0.42)'
+        ? 'rgba(64, 46, 22, 0.52)'
         : tone === 3
-        ? 'rgba(198, 166, 98, 0.5)'
-        : 'rgba(164, 134, 76, 0.44)';
-    ctx.lineWidth = 1 + (i % 2) * 0.6;
+        ? 'rgba(168, 138, 82, 0.46)'
+        : tone === 4
+        ? 'rgba(84, 72, 44, 0.42)'
+        : 'rgba(142, 116, 68, 0.44)';
+    ctx.lineWidth = 0.8 + rand() * 1.1;
     ctx.beginPath();
     ctx.moveTo(x, y);
-    ctx.lineTo(x + Math.sin(i * 0.37) * 2.2, y + len);
+    ctx.lineTo(x + (rand() - 0.5) * 3.8, y + len);
     ctx.stroke();
   }
 
-  // Traditional woven straw rope grid (고삿줄/새끼줄 그물)
-  ctx.strokeStyle = 'rgba(112, 84, 42, 0.36)';
-  ctx.lineWidth = 2.2;
+  // Subtle green moss weathering patches near lower damp eaves
+  for (let i = 0; i < 48; i++) {
+    const mx = rand() * 512;
+    const my = rand() * 512;
+    const r = 8 + rand() * 18;
+    const mg = ctx.createRadialGradient(mx, my, 1, mx, my, r);
+    mg.addColorStop(0, 'rgba(62, 78, 42, 0.24)');
+    mg.addColorStop(1, 'rgba(62, 78, 42, 0)');
+    ctx.fillStyle = mg;
+    ctx.fillRect(mx - r, my - r, r * 2, r * 2);
+  }
+
+  // Braided dark straw rope grid (고삿줄/새끼줄 그물)
+  ctx.strokeStyle = 'rgba(58, 42, 20, 0.56)';
+  ctx.lineWidth = 3.2;
   for (let y = 32; y < 512; y += 64) {
     ctx.beginPath();
-    ctx.moveTo(0, y);
-    ctx.lineTo(512, y);
+    for (let x = 0; x <= 512; x += 32) {
+      const wy = y + Math.sin(x * 0.08 + y) * 1.6;
+      if (x === 0) ctx.moveTo(x, wy);
+      else ctx.lineTo(x, wy);
+    }
+    ctx.stroke();
+  }
+  ctx.lineWidth = 2.0;
+  ctx.strokeStyle = 'rgba(66, 48, 22, 0.36)';
+  for (let x = 24; x < 512; x += 64) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, 512);
     ctx.stroke();
   }
 
@@ -2019,7 +2051,7 @@ export function createThatchRoofTexture(): THREE.CanvasTexture {
 }
 
 /**
- * Creates stacked dry-stone masonry texture with moss accents for Samseonggung Doltap & mountain stone walls (삼성궁 돌탑 · 산골 돌담)
+ * Creates stacked dry-stone masonry texture with moss crevices for Samseonggung Doltap & stone walls (삼성궁 돌탑 · 산골 돌담)
  */
 export function createDoltapStoneTexture(): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
@@ -2027,42 +2059,56 @@ export function createDoltapStoneTexture(): THREE.CanvasTexture {
   canvas.height = 512;
   const ctx = canvas.getContext('2d')!;
 
-  // Deep crevice shadow background
-  ctx.fillStyle = '#2d2b28';
+  // Deep dark dry-stone shadow crevice background
+  ctx.fillStyle = '#1d1c1a';
   ctx.fillRect(0, 0, 512, 512);
 
-  // Irregular stacked flat mountain granite/slate slabs (편평한 자연석 겹쌓기)
-  const rows = 22;
+  let seed = 33917;
+  const rand = () => {
+    seed = (seed * 1664525 + 1013904223) % 4294967296;
+    return seed / 4294967296;
+  };
+
+  // Irregular hand-stacked flat mountain slate/granite slabs (편평한 자연석 겹쌓기)
+  const rows = 26;
   const rowH = 512 / rows;
   for (let r = 0; r < rows; r++) {
-    let x = -((r * 37) % 44);
+    let x = -rand() * 42;
     const y = r * rowH;
-    let col = 0;
     while (x < 512) {
-      const w = 36 + (((r * 19 + col * 31) & 15) * 3.4);
-      const h = rowH - 2.4;
-      const shade = ((r * 13 + col * 23) % 7) - 3;
-      const baseR = 114 + shade * 9;
-      const baseG = 112 + shade * 8;
-      const baseB = 104 + shade * 7;
+      const w = 26 + rand() * 54;
+      const h = rowH * (0.72 + rand() * 0.24);
+      const oy = (rowH - h) * 0.5;
+      const tone = 72 + rand() * 68;
+      const warmShift = (rand() - 0.5) * 20;
+      const baseR = Math.round(tone + warmShift * 0.8);
+      const baseG = Math.round(tone + warmShift * 0.4);
+      const baseB = Math.round(tone - warmShift * 0.6);
 
       ctx.fillStyle = `rgb(${baseR}, ${baseG}, ${baseB})`;
       ctx.beginPath();
-      ctx.roundRect(x + 1.5, y + 1.2, w - 3, h, 4);
+      ctx.moveTo(x + 2, y + oy + 2);
+      ctx.lineTo(x + w - 2.5, y + oy + 1 + rand() * 2);
+      ctx.lineTo(x + w - 1.5, y + oy + h - 1);
+      ctx.lineTo(x + 1.5, y + oy + h - rand() * 2);
+      ctx.closePath();
       ctx.fill();
 
-      // Sunlit upper slab bevel
-      ctx.fillStyle = 'rgba(235, 232, 222, 0.22)';
-      ctx.fillRect(x + 4, y + 2, Math.max(6, w - 10), 2.5);
+      // Sunlit upper slab edge bevel
+      ctx.fillStyle = 'rgba(220, 218, 206, 0.22)';
+      ctx.fillRect(x + 4, y + oy + 1.5, Math.max(4, w - 9), 2.2);
 
-      // Occasional Jirisan mountain lichen / emerald moss fleck in crevices
-      if ((r * 7 + col * 11) % 9 === 0) {
-        ctx.fillStyle = 'rgba(72, 108, 56, 0.52)';
-        ctx.fillRect(x + 3, y + h - 2.5, Math.min(20, w * 0.45), 3.2);
+      // Subtle dark mineral shadow along lower lip
+      ctx.fillStyle = 'rgba(18, 17, 15, 0.45)';
+      ctx.fillRect(x + 2, y + oy + h - 2.2, Math.max(4, w - 4), 2.2);
+
+      // Jirisan mountain lichen / emerald moss flecks in crevices
+      if (rand() < 0.22) {
+        ctx.fillStyle = rand() < 0.5 ? 'rgba(62, 92, 46, 0.58)' : 'rgba(98, 114, 72, 0.42)';
+        ctx.fillRect(x + 3 + rand() * (w * 0.35), y + oy + h - 3.2, Math.min(22, w * 0.42), 3.6);
       }
 
       x += w;
-      col++;
     }
   }
 
@@ -2072,4 +2118,110 @@ export function createDoltapStoneTexture(): THREE.CanvasTexture {
   texture.colorSpace = THREE.SRGBColorSpace;
   return texture;
 }
+
+function toroidalHash(ix: number, iy: number, period: number, seed: number): number {
+  const wx = ((ix % period) + period) % period;
+  const wy = ((iy % period) + period) % period;
+  const n = Math.sin(wx * 127.1 + wy * 311.7 + seed * 74.7) * 43758.5453;
+  return n - Math.floor(n);
+}
+
+function toroidalSmoothNoise(u: number, v: number, period: number, seed: number): number {
+  const x = u * period;
+  const y = v * period;
+  const ix = Math.floor(x);
+  const iy = Math.floor(y);
+  const fx = x - ix;
+  const fy = y - iy;
+  const sx = fx * fx * (3 - 2 * fx);
+  const sy = fy * fy * (3 - 2 * fy);
+  const n00 = toroidalHash(ix, iy, period, seed);
+  const n10 = toroidalHash(ix + 1, iy, period, seed);
+  const n01 = toroidalHash(ix, iy + 1, period, seed);
+  const n11 = toroidalHash(ix + 1, iy + 1, period, seed);
+  const nx0 = n00 + (n10 - n00) * sx;
+  const nx1 = n01 + (n11 - n01) * sx;
+  return nx0 + (nx1 - nx0) * sy;
+}
+
+/**
+ * Seamless pixel-level fBM micro-detail albedo texture for Mt. Jirisan terrain
+ * (multiplies smoothly with terrain vertex colors — zero circles, zero stripes).
+ */
+export function createJirisanTerrainDetailTexture(): THREE.CanvasTexture {
+  const size = 256;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d')!;
+  const img = ctx.createImageData(size, size);
+  const data = img.data;
+
+  for (let y = 0; y < size; y++) {
+    const v = y / size;
+    for (let x = 0; x < size; x++) {
+      const u = x / size;
+      const n1 = toroidalSmoothNoise(u, v, 4, 2.1);
+      const n2 = toroidalSmoothNoise(u, v, 10, 7.4);
+      const n3 = toroidalSmoothNoise(u, v, 24, 13.7);
+      const n4 = toroidalSmoothNoise(u, v, 48, 21.3);
+      // Ridged granite grain blended with organic forest soil texture
+      const fbm = n1 * 0.36 + n2 * 0.3 + n3 * 0.2 + n4 * 0.14;
+      const ridge = 1.0 - Math.abs(n2 * 2.0 - 1.0);
+      const micro = (toroidalHash(x, y, size, 41.2) - 0.5) * 0.08;
+      const lum = Math.max(0.68, Math.min(1.0, 0.72 + fbm * 0.22 + ridge * 0.08 + micro));
+      const idx = (y * size + x) * 4;
+      data[idx] = Math.round(lum * 255);
+      data[idx + 1] = Math.round(lum * 253);
+      data[idx + 2] = Math.round(lum * 246);
+      data[idx + 3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(18, 18);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/**
+ * Seamless pixel-level ridged fBM bump/height texture for Mt. Jirisan granite cliffs & forest floor
+ */
+export function createJirisanTerrainBumpTexture(): THREE.CanvasTexture {
+  const size = 256;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d')!;
+  const img = ctx.createImageData(size, size);
+  const data = img.data;
+
+  for (let y = 0; y < size; y++) {
+    const v = y / size;
+    for (let x = 0; x < size; x++) {
+      const u = x / size;
+      const n1 = 1.0 - Math.abs(toroidalSmoothNoise(u, v, 6, 5.2) * 2.0 - 1.0);
+      const n2 = 1.0 - Math.abs(toroidalSmoothNoise(u, v, 14, 11.8) * 2.0 - 1.0);
+      const n3 = toroidalSmoothNoise(u, v, 32, 19.5);
+      const val = Math.max(0, Math.min(255, Math.round((n1 * 0.45 + n2 * 0.35 + n3 * 0.2) * 255)));
+      const idx = (y * size + x) * 4;
+      data[idx] = val;
+      data[idx + 1] = val;
+      data[idx + 2] = val;
+      data[idx + 3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(20, 20);
+  tex.colorSpace = THREE.NoColorSpace;
+  return tex;
+}
+
 

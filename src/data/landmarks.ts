@@ -1026,8 +1026,8 @@ export const LANDMARKS: LandmarkInfo[] = [
       'Guardian Jangseung totem poles, Sotdae bird poles, and terraced green tea plots welcome visitors along the lower village lane.',
     ],
     historicalEra: '조선 후기~현대 전통 산촌 공동체',
-    cameraPosition: [12, 24, 38],
-    cameraTarget: [40, 16, 6],
+    cameraPosition: [22, 27, 48],
+    cameraTarget: [42, 16, 4],
     highlightCoordinates: [40, 22, 4],
   },
   {

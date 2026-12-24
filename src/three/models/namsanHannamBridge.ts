@@ -101,7 +101,7 @@ function createOctagonalKoreanRoof(
  */
 function createGraniteCragGeometry(seed: number): THREE.BufferGeometry {
   const base = new THREE.DodecahedronGeometry(3.0, 1);
-  const geo = base.toNonIndexed();
+  const geo = base.index ? base.toNonIndexed() : base.clone();
   base.dispose();
   const pos = geo.attributes.position;
   for (let i = 0; i < pos.count; i++) {

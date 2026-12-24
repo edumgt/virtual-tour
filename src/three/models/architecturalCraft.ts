@@ -41,108 +41,120 @@ export function createEavesRafterSystem(
 
   const halfW = width / 2;
   const halfD = depth / 2;
+  // Scale eaves trim proportionally so small pavilions/hanoks avoid oversized corner spikes
+  const detailScale = Math.max(0.32, Math.min(1.0, Math.min(width, depth) / 15));
 
-  // Reusable rafter geometries
-  const roundRafterGeo = new THREE.CylinderGeometry(0.11, 0.11, 1.8, 8);
-  const buyeonGeo = new THREE.BoxGeometry(0.15, 0.15, 1.5);
+  const rafterLen = 1.45 * detailScale;
+  const buyeonLen = 1.2 * detailScale;
+  const rRad = 0.095 * detailScale;
+  const bSize = 0.125 * detailScale;
+  const rProj = rafterLen * 0.44;
+  const bProj = buyeonLen * 0.52;
+
+  // Reusable scaled rafter geometries
+  const roundRafterGeo = new THREE.CylinderGeometry(rRad, rRad, rafterLen, 8);
+  const buyeonGeo = new THREE.BoxGeometry(bSize, bSize, buyeonLen);
+  const roundCapGeo = new THREE.CircleGeometry(rRad, 10);
+  const sqCapGeo = new THREE.PlaneGeometry(bSize, bSize);
+
+  const effectiveSpacing = Math.max(0.42, rafterSpacing * Math.max(0.75, detailScale));
+  const yDropR = 0.18 * detailScale;
+  const yDropB = 0.045 * detailScale;
+  const inset = 0.35 * detailScale;
 
   // Front & Back rafter rows
-  const xCount = Math.floor(width / rafterSpacing);
+  const xCount = Math.max(3, Math.floor(width / effectiveSpacing));
   for (let i = 0; i <= xCount; i++) {
     const u = (i / xCount) * 2 - 1; // -1 to 1
-    const x = u * (halfW - 0.4);
-    // Eaves curve elevation calculation (안허리곡)
+    const x = u * (halfW - inset);
     const curveY = Math.pow(Math.abs(u), 2) * eavesFlare;
 
     // Front side (Z = halfD)
-    // 1. Lower round rafter (원형 서까래)
     const rFront = new THREE.Mesh(roundRafterGeo, materials.dancheongWood);
-    rFront.rotation.x = Math.PI * 0.5 - 0.15;
-    rFront.position.set(x, curveY - 0.22, halfD - 0.15);
+    rFront.rotation.x = Math.PI * 0.5 - 0.14;
+    rFront.position.set(x, curveY - yDropR, halfD - rProj * 0.28);
 
-    // Front rafter end cap (마구리 연화문 단청)
-    const capFront = new THREE.Mesh(new THREE.CircleGeometry(0.11, 10), materials.rafterEnd);
-    capFront.position.set(x, curveY - 0.22 + Math.sin(0.15) * 0.9, halfD + 0.65);
-    capFront.rotation.x = -0.15;
+    const capFront = new THREE.Mesh(roundCapGeo, materials.rafterEnd);
+    capFront.position.set(x, curveY - yDropR + Math.sin(0.14) * rProj, halfD + rProj * 0.72);
+    capFront.rotation.x = -0.14;
 
-    // 2. Upper square buyeon (각형 부연)
     const bFront = new THREE.Mesh(buyeonGeo, materials.dancheongWood);
-    bFront.rotation.x = -0.08;
-    bFront.position.set(x, curveY - 0.05, halfD + 0.05);
+    bFront.rotation.x = -0.07;
+    bFront.position.set(x, curveY - yDropB, halfD + bProj * 0.06);
 
-    const bCapFront = new THREE.Mesh(new THREE.PlaneGeometry(0.15, 0.15), materials.rafterEnd);
-    bCapFront.position.set(x, curveY - 0.05 + Math.sin(0.08) * 0.75, halfD + 0.75);
-    bCapFront.rotation.x = -0.08;
+    const bCapFront = new THREE.Mesh(sqCapGeo, materials.rafterEnd);
+    bCapFront.position.set(x, curveY - yDropB + Math.sin(0.07) * bProj, halfD + bProj * 1.04);
+    bCapFront.rotation.x = -0.07;
 
     // Back side (Z = -halfD)
     const rBack = new THREE.Mesh(roundRafterGeo, materials.dancheongWood);
-    rBack.rotation.x = Math.PI * 0.5 + 0.15;
-    rBack.position.set(x, curveY - 0.22, -halfD + 0.15);
+    rBack.rotation.x = Math.PI * 0.5 + 0.14;
+    rBack.position.set(x, curveY - yDropR, -halfD + rProj * 0.28);
 
-    const capBack = new THREE.Mesh(new THREE.CircleGeometry(0.11, 10), materials.rafterEnd);
-    capBack.position.set(x, curveY - 0.22 + Math.sin(0.15) * 0.9, -halfD - 0.65);
+    const capBack = new THREE.Mesh(roundCapGeo, materials.rafterEnd);
+    capBack.position.set(x, curveY - yDropR + Math.sin(0.14) * rProj, -halfD - rProj * 0.72);
     capBack.rotation.y = Math.PI;
-    capBack.rotation.x = 0.15;
+    capBack.rotation.x = 0.14;
 
     const bBack = new THREE.Mesh(buyeonGeo, materials.dancheongWood);
-    bBack.rotation.x = 0.08;
-    bBack.position.set(x, curveY - 0.05, -halfD - 0.05);
+    bBack.rotation.x = 0.07;
+    bBack.position.set(x, curveY - yDropB, -halfD - bProj * 0.06);
 
-    const bCapBack = new THREE.Mesh(new THREE.PlaneGeometry(0.15, 0.15), materials.rafterEnd);
-    bCapBack.position.set(x, curveY - 0.05 + Math.sin(0.08) * 0.75, -halfD - 0.75);
+    const bCapBack = new THREE.Mesh(sqCapGeo, materials.rafterEnd);
+    bCapBack.position.set(x, curveY - yDropB + Math.sin(0.07) * bProj, -halfD - bProj * 1.04);
     bCapBack.rotation.y = Math.PI;
-    bCapBack.rotation.x = 0.08;
+    bCapBack.rotation.x = 0.07;
 
     rafterGroup.add(rFront, capFront, bFront, bCapFront, rBack, capBack, bBack, bCapBack);
   }
 
   // Left & Right side rafter rows
-  const zCount = Math.floor(depth / rafterSpacing);
+  const zCount = Math.max(3, Math.floor(depth / effectiveSpacing));
   for (let j = 0; j <= zCount; j++) {
     const v = (j / zCount) * 2 - 1; // -1 to 1
-    const z = v * (halfD - 0.4);
+    const z = v * (halfD - inset);
     const curveY = Math.pow(Math.abs(v), 2) * eavesFlare;
 
     // Left side (X = -halfW)
     const rLeft = new THREE.Mesh(roundRafterGeo, materials.dancheongWood);
-    rLeft.rotation.z = Math.PI * 0.5 + 0.15;
-    rLeft.position.set(-halfW + 0.15, curveY - 0.22, z);
+    rLeft.rotation.z = Math.PI * 0.5 + 0.14;
+    rLeft.position.set(-halfW + rProj * 0.28, curveY - yDropR, z);
 
-    const capLeft = new THREE.Mesh(new THREE.CircleGeometry(0.11, 10), materials.rafterEnd);
+    const capLeft = new THREE.Mesh(roundCapGeo, materials.rafterEnd);
     capLeft.rotation.y = -Math.PI * 0.5;
-    capLeft.position.set(-halfW - 0.65, curveY - 0.22, z);
+    capLeft.position.set(-halfW - rProj * 0.72, curveY - yDropR + Math.sin(0.14) * rProj, z);
 
     const bLeft = new THREE.Mesh(buyeonGeo, materials.dancheongWood);
     bLeft.rotation.y = Math.PI * 0.5;
-    bLeft.rotation.z = 0.08;
-    bLeft.position.set(-halfW - 0.05, curveY - 0.05, z);
+    bLeft.rotation.z = 0.07;
+    bLeft.position.set(-halfW - bProj * 0.06, curveY - yDropB, z);
 
-    const bCapLeft = new THREE.Mesh(new THREE.PlaneGeometry(0.15, 0.15), materials.rafterEnd);
+    const bCapLeft = new THREE.Mesh(sqCapGeo, materials.rafterEnd);
     bCapLeft.rotation.y = -Math.PI * 0.5;
-    bCapLeft.position.set(-halfW - 0.75, curveY - 0.05, z);
+    bCapLeft.position.set(-halfW - bProj * 1.04, curveY - yDropB + Math.sin(0.07) * bProj, z);
 
     // Right side (X = halfW)
     const rRight = new THREE.Mesh(roundRafterGeo, materials.dancheongWood);
-    rRight.rotation.z = Math.PI * 0.5 - 0.15;
-    rRight.position.set(halfW - 0.15, curveY - 0.22, z);
+    rRight.rotation.z = Math.PI * 0.5 - 0.14;
+    rRight.position.set(halfW - rProj * 0.28, curveY - yDropR, z);
 
-    const capRight = new THREE.Mesh(new THREE.CircleGeometry(0.11, 10), materials.rafterEnd);
+    const capRight = new THREE.Mesh(roundCapGeo, materials.rafterEnd);
     capRight.rotation.y = Math.PI * 0.5;
-    capRight.position.set(halfW + 0.65, curveY - 0.22, z);
+    capRight.position.set(halfW + rProj * 0.72, curveY - yDropR + Math.sin(0.14) * rProj, z);
 
     const bRight = new THREE.Mesh(buyeonGeo, materials.dancheongWood);
     bRight.rotation.y = Math.PI * 0.5;
-    bRight.rotation.z = -0.08;
-    bRight.position.set(halfW + 0.05, curveY - 0.05, z);
+    bRight.rotation.z = -0.07;
+    bRight.position.set(halfW + bProj * 0.06, curveY - yDropB, z);
 
-    const bCapRight = new THREE.Mesh(new THREE.PlaneGeometry(0.15, 0.15), materials.rafterEnd);
+    const bCapRight = new THREE.Mesh(sqCapGeo, materials.rafterEnd);
     bCapRight.rotation.y = Math.PI * 0.5;
-    bCapRight.position.set(halfW + 0.75, curveY - 0.05, z);
+    bCapRight.position.set(halfW + bProj * 1.04, curveY - yDropB + Math.sin(0.07) * bProj, z);
 
     rafterGroup.add(rLeft, capLeft, bLeft, bCapLeft, rRight, capRight, bRight, bCapRight);
   }
 
-  // 4 Corner Fanned Rafters (선자서까래) & Massive Corner Hip Beams (추녀 & 사래) with Tosu Dragon Caps (토수)
+  // 4 Corner Hip Beams (추녀 & 사래) with proportionally scaled bronze/clay Tosu caps (토수)
   const cornerSigns = [
     { x: -1, z: 1, rotY: Math.PI * 0.75 },
     { x: 1, z: 1, rotY: Math.PI * 0.25 },
@@ -150,26 +162,30 @@ export function createEavesRafterSystem(
     { x: 1, z: -1, rotY: -Math.PI * 0.25 },
   ];
 
+  const chunyaLen = 1.4 * detailScale;
+  const chunyaGeo = new THREE.BoxGeometry(0.24 * detailScale, 0.28 * detailScale, chunyaLen);
+  const tosuBodyGeo = new THREE.BoxGeometry(0.26 * detailScale, 0.3 * detailScale, 0.36 * detailScale);
+  const tosuJawGeo = new THREE.ConeGeometry(0.14 * detailScale, 0.28 * detailScale, 6);
+
   cornerSigns.forEach((c) => {
     const cornerGroup = new THREE.Group();
-    cornerGroup.position.set(c.x * (halfW - 0.1), eavesFlare * 1.1, c.z * (halfD - 0.1));
+    const cornerY = calculateEavesHeight(c.x, c.z, eavesFlare, height, options.ridgeLengthRatio ?? 0.6);
+    cornerGroup.position.set(c.x * (halfW - 0.18 * detailScale), cornerY - 0.12 * detailScale, c.z * (halfD - 0.18 * detailScale));
     cornerGroup.rotation.y = c.rotY;
 
-    // Heavy diagonal hip rafter (추녀)
-    const chunya = new THREE.Mesh(
-      new THREE.BoxGeometry(0.32, 0.38, 2.8),
-      materials.dancheongWood
+    const chunya = new THREE.Mesh(chunyaGeo, materials.dancheongWood);
+    chunya.rotation.x = -0.18;
+    chunya.position.set(0, 0.04 * detailScale, chunyaLen * 0.3);
+
+    const tosuBody = new THREE.Mesh(tosuBodyGeo, materials.giwaRoof);
+    tosuBody.position.set(0, 0.08 * detailScale, chunyaLen * 0.72);
+
+    const tosuJaw = new THREE.Mesh(
+      tosuJawGeo,
+      detailScale >= 0.72 ? materials.goldLeaf : materials.giwaRoof
     );
-    chunya.rotation.x = -0.18; // Upward sweep
-    chunya.position.set(0, 0.1, 1.2);
-
-    // Tosu (토수) - Gilt/ceramic dragon head sleeve capping the corner hip rafter tip
-    const tosuBody = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.44, 0.6), materials.eavesWhite);
-    tosuBody.position.set(0, 0.32, 2.45);
-
-    const tosuJaw = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.45, 6), materials.goldLeaf);
     tosuJaw.rotation.x = Math.PI * 0.5;
-    tosuJaw.position.set(0, 0.32, 2.85);
+    tosuJaw.position.set(0, 0.08 * detailScale, chunyaLen * 0.9);
 
     cornerGroup.add(chunya, tosuBody, tosuJaw);
     rafterGroup.add(cornerGroup);
@@ -337,38 +353,47 @@ export function createKoreanRoof(
   eavesGaepan.position.set(0, 0.25, 0);
   roof.add(eavesGaepan);
 
-  // 5. Main Roof Ridge (용마루 - Yongmaru)
+  // 5. Main Roof Ridge (용마루 - Yongmaru) scaled cleanly to roof proportions
+  const detailScale = Math.max(0.32, Math.min(1.0, Math.min(width, depth) / 15));
   const ridgeGroup = new THREE.Group();
   ridgeGroup.name = 'yongmaru_ridge';
 
   // Tile courses (적새)
   const ridgeBase = new THREE.Mesh(
-    new THREE.BoxGeometry(ridgeW + 0.4, 0.46, 0.65),
+    new THREE.BoxGeometry(ridgeW + 0.32 * detailScale, 0.4 * detailScale, 0.58 * detailScale),
     materials.giwaRoof
   );
-  ridgeBase.position.set(0, height + 0.18, 0);
+  ridgeBase.position.set(0, height + 0.14 * detailScale, 0);
 
-  // White plastered top ridge (양성마루)
+  // Lime-plastered top ridge (양성마루)
   const ridgePlaster = new THREE.Mesh(
-    new THREE.BoxGeometry(ridgeW + 0.65, 0.32, 0.48),
+    new THREE.BoxGeometry(ridgeW + 0.46 * detailScale, 0.24 * detailScale, 0.42 * detailScale),
     materials.eavesWhite
   );
-  ridgePlaster.position.set(0, height + 0.48, 0);
+  ridgePlaster.position.set(0, height + 0.38 * detailScale, 0);
 
-  // Dragon Horn Finials (취미 - Chwimi / 용두) at ridge ends
-  [-halfRidgeW - 0.25, halfRidgeW + 0.25].forEach((rx) => {
-    const chwimi = new THREE.Group();
-    chwimi.position.set(rx, height + 0.85, 0);
+  // Dragon Horn Finials (취미 - Chwimi / 용두) at ridge ends (only prominent on grand roofs)
+  if (ridgeW >= 2.2) {
+    [-halfRidgeW - 0.18 * detailScale, halfRidgeW + 0.18 * detailScale].forEach((rx) => {
+      const chwimi = new THREE.Group();
+      chwimi.position.set(rx, height + 0.62 * detailScale, 0);
 
-    const horn = new THREE.Mesh(new THREE.ConeGeometry(0.35, 1.1, 8), materials.eavesWhite);
-    horn.rotation.z = rx < 0 ? Math.PI * 0.38 : -Math.PI * 0.38;
+      const horn = new THREE.Mesh(
+        new THREE.ConeGeometry(0.24 * detailScale, 0.78 * detailScale, 8),
+        materials.giwaRoof
+      );
+      horn.rotation.z = rx < 0 ? Math.PI * 0.38 : -Math.PI * 0.38;
 
-    const snout = new THREE.Mesh(new THREE.SphereGeometry(0.24, 8, 8), materials.goldLeaf);
-    snout.position.set(rx < 0 ? -0.2 : 0.2, -0.1, 0);
+      const snout = new THREE.Mesh(
+        new THREE.SphereGeometry(0.16 * detailScale, 8, 8),
+        materials.eavesWhite
+      );
+      snout.position.set(rx < 0 ? -0.14 * detailScale : 0.14 * detailScale, -0.06 * detailScale, 0);
 
-    chwimi.add(horn, snout);
-    ridgeGroup.add(chwimi);
-  });
+      chwimi.add(horn, snout);
+      ridgeGroup.add(chwimi);
+    });
+  }
 
   roof.add(ridgeGroup);
 
@@ -385,10 +410,10 @@ export function createKoreanRoof(
       const x = corner.xSign * (halfRidgeW + (halfW - halfRidgeW) * t);
       const z = corner.zSign * halfD * t;
       const y = calculateEavesHeight(x / halfW, z / halfD, eavesFlare, height, ridgeLengthRatio);
-      return new THREE.Vector3(x, y + 0.08, z);
+      return new THREE.Vector3(x, y + 0.08 * detailScale, z);
     });
     const ridge = new THREE.Mesh(
-      new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 32, 0.1, 6, false),
+      new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 32, 0.11 * detailScale, 6, false),
       materials.giwaRoof
     );
     ridge.castShadow = true;
@@ -402,14 +427,14 @@ export function createKoreanRoof(
         const t = 0.42 + (j / japsangCount) * 0.46; // Along corner hip ridge
         const jX = corner.xSign * (halfRidgeW + (halfW - halfRidgeW) * t);
         const jZ = corner.zSign * (halfD * t);
-        const jY = calculateEavesHeight(jX / halfW, jZ / halfD, eavesFlare, height, ridgeLengthRatio) + 0.1;
+        const jY = calculateEavesHeight(jX / halfW, jZ / halfD, eavesFlare, height, ridgeLengthRatio) + 0.08 * detailScale;
 
         const figGroup = new THREE.Group();
-        const base = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.12, 0.26), materials.eavesWhite);
-        const body = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 0.35, 6), materials.mountainStone);
-        body.position.y = 0.24;
-        const head = new THREE.Mesh(new THREE.SphereGeometry(0.12, 6, 6), materials.mountainStone);
-        head.position.y = 0.48;
+        const base = new THREE.Mesh(new THREE.BoxGeometry(0.24 * detailScale, 0.11 * detailScale, 0.24 * detailScale), materials.eavesWhite);
+        const body = new THREE.Mesh(new THREE.CylinderGeometry(0.1 * detailScale, 0.14 * detailScale, 0.32 * detailScale, 6), materials.mountainStone);
+        body.position.y = 0.22 * detailScale;
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.1 * detailScale, 6, 6), materials.mountainStone);
+        head.position.y = 0.44 * detailScale;
 
         figGroup.add(base, body, head);
         figGroup.position.set(jX, jY, jZ);
